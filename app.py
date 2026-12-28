@@ -7,6 +7,7 @@ from pypdf import PdfReader
 
 # Import the Gemini function
 from ai_engine import ask_ai
+from config import GEMINI_API_KEY
 
 
 # Configure the Streamlit page
@@ -20,6 +21,13 @@ st.set_page_config(
 # App heading
 st.title("🤖 AI Business Assistant")
 st.caption("Your AI-powered business growth partner")
+
+gemini_api_key = st.text_input(
+    "Gemini API key",
+    type="password",
+    help="Used to send requests to Gemini; it is not stored in the Git repository.",
+    key="gemini_api_key",
+)
 
 st.divider()
 
@@ -130,7 +138,13 @@ question = st.text_area(
 # Generate answer button
 if st.button("Generate Answer", type="primary"):
 
-    if not question.strip():
+    api_key = gemini_api_key.strip() or GEMINI_API_KEY
+
+    if not api_key:
+
+        st.warning("Enter your Gemini API key first.")
+
+    elif not question.strip():
 
         st.warning("Please enter a question first.")
 
@@ -175,7 +189,7 @@ if st.button("Generate Answer", type="primary"):
                     prompt = question
 
                 # Send the prompt to Gemini
-                answer = ask_ai(prompt)
+                answer = ask_ai(prompt, api_key)
 
             # Display the AI response
             st.subheader("🤖 AI Response")
